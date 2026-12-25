@@ -1,0 +1,231 @@
+{
+  "num_classes": 90,
+  "validation_samples": 540,
+  "correct_predictions": 456,
+  "incorrect_predictions": 84,
+  "validation_loss": 0.7526,
+  "validation_accuracy": 0.8444,
+  "validation_accuracy_keras": 0.8444,
+  "top5_accuracy": 0.9556,
+  "top5_correct": 516,
+  "macro_precision": 0.8721,
+  "macro_recall": 0.8444,
+  "macro_f1": 0.8403,
+  "weighted_precision": 0.8721,
+  "weighted_recall": 0.8444,
+  "weighted_f1": 0.8403,
+  "perfect_classes_count": 42,
+  "perfect_classes": [
+    "bear",
+    "bee",
+    "beetle",
+    "bison",
+    "boar",
+    "butterfly",
+    "chimpanzee",
+    "cockroach",
+    "dragonfly",
+    "elephant",
+    "flamingo",
+    "fly",
+    "fox",
+    "goldfish",
+    "grasshopper",
+    "hamster",
+    "hare",
+    "hedgehog",
+    "hippopotamus",
+    "hummingbird",
+    "hyena",
+    "jellyfish",
+    "kangaroo",
+    "koala",
+    "ladybugs",
+    "leopard",
+    "lizard",
+    "lobster",
+    "orangutan",
+    "oyster",
+    "panda",
+    "parrot",
+    "penguin",
+    "pig",
+    "porcupine",
+    "raccoon",
+    "sandpiper",
+    "seal",
+    "sheep",
+    "turtle",
+    "wombat",
+    "zebra"
+  ],
+  "worst_classes": [
+    {
+      "class": "lion",
+      "correct": 1,
+      "total": 6,
+      "errors": 5,
+      "recall": 0.1667
+    },
+    {
+      "class": "bat",
+      "correct": 2,
+      "total": 6,
+      "errors": 4,
+      "recall": 0.3333
+    },
+    {
+      "class": "ox",
+      "correct": 2,
+      "total": 6,
+      "errors": 4,
+      "recall": 0.3333
+    },
+    {
+      "class": "rat",
+      "correct": 2,
+      "total": 6,
+      "errors": 4,
+      "recall": 0.3333
+    },
+    {
+      "class": "squid",
+      "correct": 2,
+      "total": 6,
+      "errors": 4,
+      "recall": 0.3333
+    },
+    {
+      "class": "okapi",
+      "correct": 3,
+      "total": 6,
+      "errors": 3,
+      "recall": 0.5
+    },
+    {
+      "class": "donkey",
+      "correct": 3,
+      "total": 6,
+      "errors": 3,
+      "recall": 0.5
+    },
+    {
+      "class": "cow",
+      "correct": 3,
+      "total": 6,
+      "errors": 3,
+      "recall": 0.5
+    },
+    {
+      "class": "duck",
+      "correct": 3,
+      "total": 6,
+      "errors": 3,
+      "recall": 0.5
+    },
+    {
+      "class": "whale",
+      "correct": 3,
+      "total": 6,
+      "errors": 3,
+      "recall": 0.5
+    },
+    {
+      "class": "pelecaniformes",
+      "correct": 4,
+      "total": 6,
+      "errors": 2,
+      "recall": 0.6667
+    },
+    {
+      "class": "otter",
+      "correct": 4,
+      "total": 6,
+      "errors": 2,
+      "recall": 0.6667
+    },
+    {
+      "class": "goat",
+      "correct": 4,
+      "total": 6,
+      "errors": 2,
+      "recall": 0.6667
+    },
+    {
+      "class": "crow",
+      "correct": 4,
+      "total": 6,
+      "errors": 2,
+      "recall": 0.6667
+    },
+    {
+      "class": "coyote",
+      "correct": 4,
+      "total": 6,
+      "errors": 2,
+      "recall": 0.6667
+    }
+  ],
+  "top_confusion_pairs": [
+    {
+      "true": "ox",
+      "predicted": "cow",
+      "count": 3
+    },
+    {
+      "true": "squid",
+      "predicted": "moth",
+      "count": 3
+    },
+    {
+      "true": "cow",
+      "predicted": "dog",
+      "count": 2
+    },
+    {
+      "true": "donkey",
+      "predicted": "horse",
+      "count": 2
+    },
+    {
+      "true": "okapi",
+      "predicted": "horse",
+      "count": 2
+    },
+    {
+      "true": "pelecaniformes",
+      "predicted": "crow",
+      "count": 2
+    },
+    {
+      "true": "rat",
+      "predicted": "mouse",
+      "count": 2
+    },
+    {
+      "true": "whale",
+      "predicted": "shark",
+      "count": 2
+    },
+    {
+      "true": "antelope",
+      "predicted": "deer",
+      "count": 1
+    },
+    {
+      "true": "badger",
+      "predicted": "hedgehog",
+      "count": 1
+    },
+    {
+      "true": "bat",
+      "predicted": "chimpanzee",
+      "count": 1
+    },
+    {
+      "true": "bat",
+      "predicted": "hummingbird",
+      "count": 1
+    }
+  ]
+}
