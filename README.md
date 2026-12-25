@@ -1,27 +1,31 @@
 # Multi-Class Animal Classification
 
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
-![TensorFlow](https://img.shields.io/badge/TensorFlow-Keras-FF6F00?logo=tensorflow&logoColor=white)
-![Architecture](https://img.shields.io/badge/Model-MobileNetV2-4285F4)
+![TensorFlow](https://img.shields.io/badge/TensorFlow-2.19-FF6F00?logo=tensorflow&logoColor=white)
+![React](https://img.shields.io/badge/Frontend-React%20%2B%20Vite-61DAFB?logo=react&logoColor=0b1215)
+![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)
 ![Classes](https://img.shields.io/badge/Classes-90%20Animals-2EA44F)
-![Val Accuracy](https://img.shields.io/badge/Val%20Accuracy-87.22%25-brightgreen)
+![Val Accuracy](https://img.shields.io/badge/Top--1%20Val%20Acc-84.44%25-brightgreen)
+![Top-5 Accuracy](https://img.shields.io/badge/Top--5%20Val%20Acc-95.56%25-blue)
 
-A deep learning image classification project that identifies **90 different animal species** using **transfer learning with MobileNetV2** in TensorFlow/Keras. Trained on a Google Colab **T4 GPU**, the saved model (`MCAR.keras.bz2`) achieves **87.22% validation accuracy** across 540 validation images.
+A full-stack deep learning project that classifies **90 different animal species** using **transfer learning with MobileNetV2** in TensorFlow/Keras, served via a minimal **FastAPI** inference API and a modern **React + Vite** drag-and-drop web interface.
 
 ---
 
 ## Table of Contents
 
 - [Project Highlights](#project-highlights)
+- [Web App Prediction Screenshots](#web-app-prediction-screenshots)
 - [Repository Structure](#repository-structure)
 - [Dataset](#dataset)
 - [Model Architecture](#model-architecture)
-- [Training Configuration & Results](#training-configuration--results)
-- [Sample Prediction](#sample-prediction)
+- [Training & Evaluation Results](#training--evaluation-results)
+- [Confusion Matrix & Classification Report](#confusion-matrix--classification-report)
 - [Installation & Setup](#installation--setup)
-- [Usage](#usage)
+- [Running the React Web App](#running-the-react-web-app)
+- [Running Evaluation & Standalone Inference](#running-evaluation--standalone-inference)
 - [Known Limitations & Technical Notes](#known-limitations--technical-notes)
-- [Planned Enhancements](#planned-enhancements)
+- [Author](#author)
 
 ---
 
@@ -29,16 +33,35 @@ A deep learning image classification project that identifies **90 different anim
 
 | Property | Value |
 | --- | --- |
-| **Task** | Multi-class image classification |
-| **Backbone** | MobileNetV2 (pretrained on ImageNet, frozen) |
-| **Classes** | 90 animal species |
+| **Task** | Multi-class image classification (90 animal species) |
+| **Backbone** | MobileNetV2 (ImageNet pretrained, frozen base) |
 | **Dataset Size** | 5,400 images (60 per class) |
 | **Train / Validation Split** | 4,860 (90%) / 540 (10%) |
 | **Input Resolution** | 224 × 224 × 3 (RGB, rescaled to `[0, 1]`) |
-| **Validation Accuracy** | **87.22%** (471 / 540 correct) |
-| **Validation Loss** | **0.5344** |
-| **Hardware** | Google Colab Tesla T4 GPU |
-| **Saved Model** | `MCAR.keras.bz2` (~24.5 MB compressed) |
+| **Saved Model (`MCAR.keras.bz2`) Top-1 Val Acc** | **84.44%** (456 / 540 correct) |
+| **Saved Model (`MCAR.keras.bz2`) Top-5 Val Acc** | **95.56%** (516 / 540 correct) |
+| **Macro F1 / Validation Loss** | **0.8403** / **0.7526** |
+| **Perfect Classes (6/6 correct)** | **42 / 90** |
+| **Notebook Cell 10 Recorded Run** | 87.22% val acc, 0.5344 loss *(see [Technical Notes](#known-limitations--technical-notes))* |
+| **Web Stack** | **React + Vite** (`frontend/`) + **FastAPI** (`backend/`) |
+
+---
+
+## Web App Prediction Screenshots
+
+Real screenshots captured from the live **React + Vite** app connected to the **FastAPI** backend running `MCAR.keras`:
+
+### Cat (`99.99%` confidence)
+![React App Prediction - Cat](docs/images/app_prediction_cat.png)
+
+### Zebra (`99.99%` confidence)
+![React App Prediction - Zebra](docs/images/app_prediction_zebra.png)
+
+### Butterfly (`95.10%` confidence)
+![React App Prediction - Butterfly](docs/images/app_prediction_butterfly.png)
+
+### Original Notebook Inference Output (`cat/68a2e3af59.jpg`)
+![Notebook Cat Prediction Output](docs/images/prediction_cat_notebook.png)
 
 ---
 
@@ -46,13 +69,38 @@ A deep learning image classification project that identifies **90 different anim
 
 ```text
 Multi_Class_Animal_Classification/
-├── MCAR.keras.bz2                           # Trained Keras model (bzip2 compressed)
+├── MCAR.keras.bz2                           # Trained Keras model (bzip2 compressed, ~24.5 MB)
 ├── Multi_Class_Animal_Classification.ipynb  # Training, evaluation & inference notebook
+├── class_names.json                         # Exact 90 class labels (alphabetical index 0–89)
+├── evaluate.py                              # Reproducible eval: CM, report & metrics JSON
+├── requirements.txt                         # Python dependencies (ML + FastAPI)
+├── backend/
+│   ├── __init__.py
+│   └── main.py                              # Minimal FastAPI inference API for MCAR.keras
+├── frontend/                                # React + Vite image upload web app
+│   ├── package.json
+│   ├── vite.config.js                       # Proxies /api -> http://127.0.0.1:8000
+│   ├── index.html
+│   └── src/
+│       ├── main.jsx
+│       ├── App.jsx
+│       ├── App.css
+│       └── components/
+│           ├── DropZone.jsx                 # Drag-and-drop / click image uploader
+│           ├── PredictionCard.jsx           # Top prediction + Top-5 probability bars
+│           └── ModelInfo.jsx                # Stats & searchable 90-class browser
 ├── docs/
+│   ├── classification_report.txt            # Full 90-class precision/recall/F1 table
+│   ├── metrics_summary.json                 # Machine-readable evaluation summary
 │   └── images/
 │       ├── sample_dataset_grid.png          # Sample images from 25 classes
 │       ├── training_curves.png              # Training vs. validation accuracy & loss
-│       └── prediction_cat_notebook.png      # Sample inference output
+│       ├── confusion_matrix.png             # Full 90×90 validation confusion matrix
+│       ├── confusion_matrix_worst_classes.png # Error analysis: lowest recall & top pairs
+│       ├── prediction_cat_notebook.png      # Original notebook inference output
+│       ├── app_prediction_cat.png           # React UI prediction screenshot (Cat)
+│       ├── app_prediction_zebra.png         # React UI prediction screenshot (Zebra)
+│       └── app_prediction_butterfly.png     # React UI prediction screenshot (Butterfly)
 ├── .gitignore
 └── README.md
 ```
@@ -61,17 +109,15 @@ Multi_Class_Animal_Classification/
 
 ## Dataset
 
-This project uses the **[Animal Image Dataset (90 Different Animals)](https://www.kaggle.com/datasets/iamsouravbanerjee/animal-image-dataset-90-different-animals)** from Kaggle (`iamsouravbanerjee/animal-image-dataset-90-different-animals`), downloaded automatically in the notebook via `kagglehub`.
+This project uses the **[Animal Image Dataset (90 Different Animals)](https://www.kaggle.com/datasets/iamsouravbanerjee/animal-image-dataset-90-different-animals)** from Kaggle (`iamsouravbanerjee/animal-image-dataset-90-different-animals`), downloaded automatically via `kagglehub`.
 
 - **Total images:** `5,400` (`60` images per class)
 - **Training split:** `4,860` images (`90%`, `54` per class)
 - **Validation split:** `540` images (`10%`, `6` per class)
 - **Image dimensions:** Varied raw resolutions and aspect ratios (e.g., `(147, 343, 3)` up to `(3072, 3072, 3)`), resized to **`224 × 224 × 3`**
-- **Normalization:** Pixel values scaled with `ImageDataGenerator(rescale=1./255, validation_split=0.1)` (no geometric/color augmentation is currently applied)
+- **Normalization:** `ImageDataGenerator(rescale=1./255, validation_split=0.1)` (scales pixels to `[0, 1]`; no geometric/color augmentation was applied in the original run)
 
 ### Sample Images
-
-Below are sample images from the first 25 classes loaded in the notebook along with their original shapes:
 
 ![Sample Dataset Grid](docs/images/sample_dataset_grid.png)
 
@@ -93,7 +139,7 @@ flowchart LR
     A["Input Image\n(224 x 224 x 3)"] --> B["MobileNetV2 Base\n(ImageNet, Frozen)\n2,257,984 params"]
     B --> C["GlobalAveragePooling2D\n(1280)"]
     C --> D["Dense (1024, ReLU)\n1,311,744 params"]
-    D --> E["Dropout (0.5)"]
+    D --> E["Dropout*"]
     E --> F["Dense (90, Softmax)\n92,250 params"]
     F --> G["Predicted Class\n(90 Probabilities)"]
 ```
@@ -106,58 +152,84 @@ flowchart LR
 | `MobileNetV2` (`include_top=False`) | `(None, 7, 7, 1280)` | `2,257,984` | No (frozen) |
 | `GlobalAveragePooling2D` | `(None, 1280)` | `0` | — |
 | `Dense` (`relu`) | `(None, 1024)` | `1,311,744` | Yes |
-| `Dropout` (`rate=0.5`) | `(None, 1024)` | `0` | — |
+| `Dropout`\* | `(None, 1024)` | `0` | — |
 | `Dense` (`softmax`) | `(None, 90)` | `92,250` | Yes |
 
 - **Total parameters:** `3,661,978` (`13.97 MB`)
 - **Trainable parameters:** `1,403,994` (`5.36 MB`)
 - **Non-trainable parameters:** `2,257,984` (`8.61 MB`)
 
+*\*The notebook source defines `Dropout(0.5)`. The committed `MCAR.keras.bz2` file (saved at `2025-04-15@16:05:36`) stored `rate=0, noise_shape=5` from an earlier run using `Dropout(0, 5)`. Both `evaluate.py` and `backend/main.py` automatically normalize `"noise_shape": 5` → `null` in the extracted local `MCAR.keras` copy so it loads cleanly in Keras 3.16+ without altering the tracked archive.*
+
 ---
 
-## Training Configuration & Results
+## Training & Evaluation Results
 
-### Hyperparameters
+### Notebook Training Hyperparameters
 
 | Setting | Value |
 | --- | --- |
 | Optimizer | `Adam(learning_rate=0.001)` |
 | Loss Function | `categorical_crossentropy` |
-| Evaluation Metric | `accuracy` |
+| Metric | `accuracy` |
 | Batch Size | `64` |
 | Epochs | `20` |
 | `steps_per_epoch` | `4860 // 64 = 75` |
 | `validation_steps` | `540 // 64 = 8` |
+| Hardware | Google Colab Tesla T4 GPU |
 
-### Key Metrics
-
-| Milestone | Train Accuracy | Train Loss | Val Accuracy | Val Loss |
-| --- | --- | --- | --- | --- |
-| Epoch 1 | `32.75%` | `3.1517` | `77.34%` | `0.8233` |
-| Epoch 12 *(lowest val loss)* | `100.00%`* | `0.1137` | `86.33%` | **`0.4761`** |
-| Epoch 19 *(best val accuracy in fit)* | `98.28%` | `0.0587` | **`87.30%`** | `0.5134` |
-| Epoch 20 *(final epoch)* | `98.44%` | `0.0402` | `86.91%` | `0.5383` |
-| **Full `model.evaluate` (540 images / 9 batches)** | — | — | **`87.22%`** | **`0.5344`** |
-
-*\*See [Known Limitations & Technical Notes](#known-limitations--technical-notes) for why even-numbered epochs behave differently from odd-numbered epochs.*
-
-### Training & Validation Curves
+### Training Curves (from Notebook Cell 9)
 
 ![Training and Validation Accuracy and Loss](docs/images/training_curves.png)
 
-Training accuracy quickly rises to ~98–100% (loss ~0.04), while validation accuracy plateaus around **85–87.3%** (loss ~0.48–0.57), indicating **overfitting** after roughly Epoch 7–8.
+### Evaluation Summary on Saved `MCAR.keras.bz2` (`evaluate.py`, `shuffle=False`, `n=540`)
+
+| Metric | Value |
+| --- | --- |
+| **Top-1 Validation Accuracy** | **`84.44%`** (`456 / 540`) |
+| **Top-5 Validation Accuracy** | **`95.56%`** (`516 / 540`) |
+| **Validation Loss** | **`0.7526`** |
+| **Macro Precision / Recall / F1** | **`0.8721` / `0.8444` / `0.8403`** |
+| **Weighted Precision / Recall / F1** | **`0.8721` / `0.8444` / `0.8403`** |
+| **Classes with 100% Recall (6/6)** | **`42 / 90`** |
+
+*(The notebook Cell 10 output recorded `87.22%` accuracy / `0.5344` loss in a separate Colab run; see [Known Limitations & Technical Notes](#known-limitations--technical-notes) below.)*
 
 ---
 
-## Sample Prediction
+## Confusion Matrix & Classification Report
 
-Output from the notebook's `predict_animal()` helper on a test image (`cat/68a2e3af59.jpg`):
+### Full 90-Class Confusion Matrix (`n=540`)
 
-![Cat Prediction Output](docs/images/prediction_cat_notebook.png)
+![90-Class Confusion Matrix](docs/images/confusion_matrix.png)
+
+### Error Analysis: Lowest-Recall Classes & Most Frequent Confusion Pairs
+
+![Error Analysis Chart](docs/images/confusion_matrix_worst_classes.png)
+
+Key takeaways from [docs/metrics_summary.json](docs/metrics_summary.json):
+- **42 of 90 classes** achieved a perfect **6/6 (100% recall)** on the validation split (e.g., `bear`, `butterfly`, `elephant`, `flamingo`, `goldfish`, `kangaroo`, `koala`, `leopard`, `panda`, `parrot`, `penguin`, `zebra`).
+- Most misclassifications happen between visually similar species:
+  - `ox → cow` (3 errors)
+  - `squid → moth` (3 errors)
+  - `cow → dog` (2 errors)
+  - `donkey → horse` (2 errors)
+  - `okapi → horse` (2 errors)
+  - `pelecaniformes → crow` (2 errors)
+  - `rat → mouse` (2 errors)
+  - `whale → shark` (2 errors)
+
+### Full Classification Report
+
+See the full 90-class precision, recall, F1-score, and support table in **[docs/classification_report.txt](docs/classification_report.txt)** (generated directly by `evaluate.py` using `sklearn.metrics.classification_report`).
 
 ---
 
 ## Installation & Setup
+
+### Prerequisites
+- **Python 3.11+**
+- **Node.js 18+** and **npm** (for the React + Vite frontend)
 
 ### 1. Clone the repository
 
@@ -166,14 +238,14 @@ git clone https://github.com/Shasvat-pandey/Multi_Class_Animal_Classification.gi
 cd Multi_Class_Animal_Classification
 ```
 
-### 2. Create a virtual environment and install dependencies
+### 2. Set up the Python virtual environment & install dependencies
 
 **Windows (PowerShell):**
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install tensorflow numpy pillow matplotlib scikit-learn kagglehub
+pip install -r requirements.txt
 ```
 
 **macOS / Linux:**
@@ -181,92 +253,106 @@ pip install tensorflow numpy pillow matplotlib scikit-learn kagglehub
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install tensorflow numpy pillow matplotlib scikit-learn kagglehub
+pip install -r requirements.txt
 ```
 
-### 3. Extract the pretrained model (`MCAR.keras.bz2`)
+### 3. Install the React frontend dependencies
 
-```python
-import bz2, shutil
-
-with bz2.open("MCAR.keras.bz2", "rb") as src, open("MCAR.keras", "wb") as dst:
-    shutil.copyfileobj(src, dst)
-print("Extracted MCAR.keras")
+```bash
+cd frontend
+npm install
+cd ..
 ```
 
-### 4. (Optional) Configure Kaggle to re-download the dataset
-
-The notebook downloads the dataset using `kagglehub`. If Kaggle prompts for credentials, create an API token from **Kaggle → Account → Settings → Create New Token** and place `kaggle.json` in:
-
-- **Windows:** `%USERPROFILE%\.kaggle\kaggle.json`
-- **macOS / Linux:** `~/.kaggle/kaggle.json`
+*(You do **not** need to extract `MCAR.keras.bz2` manually — both `backend/main.py` and `evaluate.py` automatically decompress it to `MCAR.keras` and patch its legacy Keras config on first run.)*
 
 ---
 
-## Usage
+## Running the React Web App
 
-### Run the Notebook
+Open **two terminals** from the project root:
 
-Open `Multi_Class_Animal_Classification.ipynb` in **Google Colab** (recommended, with a T4 GPU) or **Jupyter Notebook**, then run the cells in order.
+**Terminal 1 — FastAPI Inference Backend (`http://127.0.0.1:8000`):**
 
-> **Note:** In Cell 0, remove the stray leading space before `import kagglehub` if you encounter an `IndentationError`.
+```powershell
+# Windows (PowerShell)
+.\.venv\Scripts\uvicorn.exe backend.main:app --host 127.0.0.1 --port 8000
+```
 
-### Run Standalone Inference on an Image
+```bash
+# macOS / Linux
+.venv/bin/uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
 
-Because `MCAR.keras` was trained with `rescale=1./255`, inputs must be resized to `224 × 224` and divided by `255.0`:
+**Terminal 2 — React + Vite Frontend (`http://127.0.0.1:5173`):**
+
+```bash
+cd frontend
+npm run dev
+```
+
+Then open **`http://127.0.0.1:5173`** in your browser, wait for the status pill to turn **`Model Ready`**, and drag-and-drop or browse any animal image (`.jpg`, `.png`, `.webp`, `.bmp`, up to 15 MB) to see the predicted species and Top-5 probability bars.
+
+### API Endpoints
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/api/health` | Service status, model name, class count & metrics |
+| `GET` | `/api/classes` | Returns all 90 class labels from `class_names.json` |
+| `POST` | `/api/predict` | Accepts `multipart/form-data` (`file`) and returns `{ predicted_class, confidence, top5, image_size, inference_ms }` |
+
+Interactive Swagger docs are automatically available at `http://127.0.0.1:8000/docs`.
+
+---
+
+## Running Evaluation & Standalone Inference
+
+### Regenerate Confusion Matrix & Classification Report
+
+```powershell
+# Uses kagglehub to fetch/locate the dataset automatically
+.\.venv\Scripts\python.exe evaluate.py
+
+# Or pass a local path directly
+.\.venv\Scripts\python.exe evaluate.py --dataset-path path/to/animals/animals
+```
+
+Outputs saved to:
+- `docs/classification_report.txt`
+- `docs/metrics_summary.json`
+- `docs/images/confusion_matrix.png`
+- `docs/images/confusion_matrix_worst_classes.png`
+
+### Standalone Python Inference
 
 ```python
+import json
 import numpy as np
 from tensorflow.keras.models import load_model
 from tensorflow.keras.preprocessing import image
 
-CLASS_NAMES = [
-    'antelope', 'badger', 'bat', 'bear', 'bee', 'beetle', 'bison', 'boar',
-    'butterfly', 'cat', 'caterpillar', 'chimpanzee', 'cockroach', 'cow',
-    'coyote', 'crab', 'crow', 'deer', 'dog', 'dolphin', 'donkey', 'dragonfly',
-    'duck', 'eagle', 'elephant', 'flamingo', 'fly', 'fox', 'goat', 'goldfish',
-    'goose', 'gorilla', 'grasshopper', 'hamster', 'hare', 'hedgehog',
-    'hippopotamus', 'hornbill', 'horse', 'hummingbird', 'hyena', 'jellyfish',
-    'kangaroo', 'koala', 'ladybugs', 'leopard', 'lion', 'lizard', 'lobster',
-    'mosquito', 'moth', 'mouse', 'octopus', 'okapi', 'orangutan', 'otter',
-    'owl', 'ox', 'oyster', 'panda', 'parrot', 'pelecaniformes', 'penguin',
-    'pig', 'pigeon', 'porcupine', 'possum', 'raccoon', 'rat', 'reindeer',
-    'rhinoceros', 'sandpiper', 'seahorse', 'seal', 'shark', 'sheep', 'snake',
-    'sparrow', 'squid', 'squirrel', 'starfish', 'swan', 'tiger', 'turkey',
-    'turtle', 'whale', 'wolf', 'wombat', 'woodpecker', 'zebra'
-]
+with open("class_names.json", "r", encoding="utf-8") as f:
+    class_names = json.load(f)
 
-model = load_model("MCAR.keras")
+model = load_model("MCAR.keras", compile=False)
 
 img = image.load_img("path/to/animal.jpg", target_size=(224, 224))
-img_array = np.expand_dims(image.img_to_array(img) / 255.0, axis=0)
+arr = np.expand_dims(image.img_to_array(img) / 255.0, axis=0)
 
-probs = model.predict(img_array)[0]
+probs = model.predict(arr, verbose=0)[0]
 top_idx = int(np.argmax(probs))
-print(f"Predicted: {CLASS_NAMES[top_idx]} ({probs[top_idx] * 100:.2f}%)")
+print(f"Predicted: {class_names[top_idx]} ({probs[top_idx] * 100:.2f}%)")
 ```
 
 ---
 
 ## Known Limitations & Technical Notes
 
-These are documented observations from reviewing the original notebook implementation:
-
-1. **Even-epoch step truncation:** Because `4860 % 64 = 60` and `steps_per_epoch=75` was hardcoded, odd epochs ran full passes (~40–86 s) while even epochs hit the end of the iterator and finished in 3–6 s on a single batch (giving exact multiples of `1/64` for training accuracy). Effectively, the model trained for ~10 full passes over the dataset instead of 20.
-2. **No data augmentation:** Despite the comment in Cell 5, `ImageDataGenerator` only performs `rescale=1./255` with no flips, rotations, shifts, or zooms.
-3. **Input scaling vs. MobileNetV2 default:** Images are normalized to `[0, 1]` (`rescale=1./255`) rather than MobileNetV2's standard `[-1, 1]` (`mobilenet_v2.preprocess_input`). Any inference script using the existing `MCAR.keras` must stick to `/ 255.0`.
-4. **Label mapping not bundled:** `predict_animal()` relies on the in-memory `class_names` variable rather than loading a saved `class_names.json` file.
-5. **Minor notebook issues:** Leading space before `import kagglehub` in Cell 0, unused `classification_report` import in Cell 1, `histroy` variable typo in Cells 8–9, and `Number of classes: {90}` printed as a Python set in Cell 3.
-
----
-
-## Planned Enhancements
-
-- [ ] Export `class_names.json` alongside the model
-- [ ] Add a full 90-class **classification report** and **confusion matrix** (with `shuffle=False` on the validation generator)
-- [ ] Build a **React + Vite** image upload web interface backed by a minimal **FastAPI** inference API
-- [ ] Add real prediction screenshots from the web UI
-- [ ] Experiment with data augmentation, `mobilenet_v2.preprocess_input`, and fine-tuning top MobileNetV2 layers to reduce overfitting
+1. **Saved model vs. notebook run:** The committed `MCAR.keras.bz2` archive (`2025-04-15@16:05:36`) was saved with `Dropout(0, 5)` (`rate=0, noise_shape=5`) and scores **84.44% Top-1 / 95.56% Top-5** on the current Kaggle v5 validation split (`shuffle=False`), whereas the notebook's final Cell 10 output recorded **87.22%** (`loss: 0.5344`). `backend/main.py` and `evaluate.py` transparently patch `"noise_shape": 5` → `null` inside the local extracted `MCAR.keras` copy for Keras 3.16+ compatibility without altering `MCAR.keras.bz2`.
+2. **Even-epoch step truncation:** In the original training cell, `4860 % 64 = 60` and `steps_per_epoch=75` was hardcoded, so odd epochs ran full passes (~40–86 s) while even epochs exited after a single batch (~3–6 s). Effectively, the model completed ~10 full passes rather than 20.
+3. **No data augmentation:** Despite the comment in the notebook, `ImageDataGenerator` only applied `rescale=1./255` (no flips, rotations, shifts, or zoom).
+4. **Input scaling vs. MobileNetV2 default:** Images are normalized to `[0, 1]` (`/ 255.0`) rather than MobileNetV2's standard `[-1, 1]` (`mobilenet_v2.preprocess_input`). Keep `/ 255.0` when serving the existing `MCAR.keras` weights.
+5. **Next-step improvements:** Retrain with `Dropout(0.5)`, data augmentation, `mobilenet_v2.preprocess_input`, proper epoch stepping (`steps_per_epoch` omitted), and optional fine-tuning of the top MobileNetV2 blocks.
 
 ---
 
