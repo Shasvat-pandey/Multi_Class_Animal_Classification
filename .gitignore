@@ -1,0 +1,38 @@
+# Python / Virtual Environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Extracted model (MCAR.keras.bz2 is tracked in git)
+MCAR.keras
+
+# Dataset & Kaggle credentials
+animals/
+*.zip
+kaggle.json
+.kaggle/
+
+# Node / React frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+
+# Environment & IDE files
+.env
+.env.local
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
