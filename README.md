@@ -7,6 +7,7 @@
 ![Classes](https://img.shields.io/badge/Classes-90%20Animals-2EA44F)
 ![Val Accuracy](https://img.shields.io/badge/Top--1%20Val%20Acc-84.44%25-brightgreen)
 ![Top-5 Accuracy](https://img.shields.io/badge/Top--5%20Val%20Acc-95.56%25-blue)
+![License](https://img.shields.io/badge/License-MIT-yellow.svg)
 
 A full-stack deep learning project that classifies **90 different animal species** using **transfer learning with MobileNetV2** in TensorFlow/Keras, served via a minimal **FastAPI** inference API and a modern **React + Vite** drag-and-drop web interface.
 
@@ -25,6 +26,7 @@ A full-stack deep learning project that classifies **90 different animal species
 - [Running the React Web App](#running-the-react-web-app)
 - [Running Evaluation & Standalone Inference](#running-evaluation--standalone-inference)
 - [Known Limitations & Technical Notes](#known-limitations--technical-notes)
+- [License](#license)
 - [Author](#author)
 
 ---
@@ -74,6 +76,8 @@ Multi_Class_Animal_Classification/
 ├── class_names.json                         # Exact 90 class labels (alphabetical index 0–89)
 ├── evaluate.py                              # Reproducible eval: CM, report & metrics JSON
 ├── requirements.txt                         # Python dependencies (ML + FastAPI)
+├── start.ps1                                # One-click Windows launcher (API + React UI)
+├── LICENSE                                  # MIT License
 ├── backend/
 │   ├── __init__.py
 │   └── main.py                              # Minimal FastAPI inference API for MCAR.keras
@@ -270,6 +274,16 @@ cd ..
 
 ## Running the React Web App
 
+### Quick Start (Windows one-click launcher)
+
+```powershell
+.\start.ps1
+```
+
+This starts both the FastAPI backend (`:8000`) and React frontend (`:5173`), opens the app in your browser, and stops both cleanly when you press **Enter**.
+
+### Manual Start (All platforms)
+
 Open **two terminals** from the project root:
 
 **Terminal 1 — FastAPI Inference Backend (`http://127.0.0.1:8000`):**
@@ -353,6 +367,12 @@ print(f"Predicted: {class_names[top_idx]} ({probs[top_idx] * 100:.2f}%)")
 3. **No data augmentation:** Despite the comment in the notebook, `ImageDataGenerator` only applied `rescale=1./255` (no flips, rotations, shifts, or zoom).
 4. **Input scaling vs. MobileNetV2 default:** Images are normalized to `[0, 1]` (`/ 255.0`) rather than MobileNetV2's standard `[-1, 1]` (`mobilenet_v2.preprocess_input`). Keep `/ 255.0` when serving the existing `MCAR.keras` weights.
 5. **Next-step improvements:** Retrain with `Dropout(0.5)`, data augmentation, `mobilenet_v2.preprocess_input`, proper epoch stepping (`steps_per_epoch` omitted), and optional fine-tuning of the top MobileNetV2 blocks.
+
+---
+
+## License
+
+This project is licensed under the **[MIT License](LICENSE)**.
 
 ---
 
